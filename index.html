@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kronig-Penney Model Simulation</title>
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f9f9f9; }
+        .container { max-width: 900px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0px 4px 10px rgba(0,0,0,0.1); }
+        h1, h2 { color: #2c3e50; }
+        .slider-container { margin: 20px 0; padding: 15px; background: #eef2f5; border-radius: 5px; }
+        input[type="range"] { width: 100%; }
+        .insight-box { background: #d4edda; border-left: 5px solid #28a745; padding: 10px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🔬 The Kronig-Penney Model</h1>
+    <p>Welcome to the visualizer! This model shows how a periodic lattice of atoms creates <strong>Allowed Bands</strong> and <strong>Forbidden Gaps</strong> for electrons.</p>
+
+    <h2>The Master Equation:</h2>
+    <p>By solving the Schrödinger equation for a periodic potential using Bloch's Theorem, we get this condition:</p>
+    <p style="text-align: center; font-size: 1.2em;">
+        \[ P \frac{\sin(\alpha a)}{\alpha a} + \cos(\alpha a) = \cos(ka) \]
+    </p>
+
+    <div class="slider-container">
+        <label for="p-slider"><strong>Barrier Opacity (P): <span id="p-val">3.0</span></strong></label>
+        <p><small>Controls the strength of the atomic barriers. P = 0 means free space. High P means isolated atoms.</small></p>
+        <input type="range" id="p-slider" min="0" max="20" step="0.5" value="3">
+    </div>
+
+    <div id="graph"></div>
+
+    <div class="insight-box">
+        <h3>💡 Quantum Insight</h3>
+        <p>Because the right side of the equation is <strong>\(\cos(ka)\)</strong>, it can only have values between <strong>-1 and +1</strong>.</p>
+        <p>Look at the graph above. The red dashed lines represent +1 and -1. <br>
+        <strong>Allowed Bands:</strong> Where the blue wave is <em>inside</em> the red lines. Electrons can move freely here!<br>
+        <strong>Forbidden Gaps:</strong> Where the blue wave shoots <em>outside</em> the red lines. Electrons cannot exist at these energies.</p>
+    </div>
+</div>
+
+<script>
+    function drawGraph(P) {
+        let alpha_a = [];
+        let f_alpha_a = [];
+        let upper_limit = [];
+        let lower_limit = [];
+
+        // Calculate values
+        for (let i = 0.1; i <= 20; i += 0.05) {
+            alpha_a.push(i);
+            let y = P * (Math.sin(i) / i) + Math.cos(i);
+            f_alpha_a.push(y);
+            upper_limit.push(1);
+            lower_limit.push(-1);
+        }
+
+        let trace1 = {
+            x: alpha_a,
+            y: f_alpha_a,
+            mode: 'lines',
+            name: 'f(αa)',
+            line: {color: '#1f77b4', width: 2}
+        };
+
+        let trace2 = {
+            x: alpha_a,
+            y: upper_limit,
+            mode: 'lines',
+            name: '+1 Limit',
+            line: {color: 'red', dash: 'dash'},
+            hoverinfo: 'none'
+        };
+
+        let trace3 = {
+            x: alpha_a,
+            y: lower_limit,
+            mode: 'lines',
+            name: '-1 Limit',
+            line: {color: 'red', dash: 'dash'},
+            hoverinfo: 'none'
+        };
+
+        let layout = {
+            title: 'Energy Band Structure',
+            xaxis: { title: 'αa (Proportional to √Energy)' },
+            yaxis: { title: 'P[sin(αa)/αa] + cos(αa)', range: [-5, 5] },
+            showlegend: false
+        };
+
+        Plotly.newPlot('graph', [trace1, trace2, trace3], layout);
+    }
+
+    // Initial draw
+    drawGraph(3.0);
+
+    // Update graph on slider change
+    document.getElementById('p-slider').addEventListener('input', function() {
+        let pValue = parseFloat(this.value);
+        document.getElementById('p-val').innerText = pValue.toFixed(1);
+        drawGraph(pValue);
+    });
+</script>
+
+</body>
+</html>
